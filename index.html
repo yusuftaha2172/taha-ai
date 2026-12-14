@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAHA AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1020;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #11182b;
+    padding: 22px;
+    border-right: 1px solid #26304a;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #7c9cff;
+    margin-bottom: 35px;
+}
+
+.new-chat {
+    width: 100%;
+    padding: 13px;
+    background: #263b70;
+    border: 0;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.note {
+    color: #8792aa;
+    font-size: 12px;
+    margin-top: 25px;
+    line-height: 1.6;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+header {
+    padding: 20px;
+    border-bottom: 1px solid #26304a;
+    font-weight: bold;
+}
+
+#chat {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.welcome {
+    text-align: center;
+    margin: auto;
+    color: #dce5ff;
+}
+
+.welcome h1 {
+    font-size: 36px;
+}
+
+.welcome p {
+    color: #8792aa;
+}
+
+.message {
+    max-width: 75%;
+    padding: 14px 17px;
+    border-radius: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.user {
+    background: #294b91;
+    align-self: flex-end;
+}
+
+.ai {
+    background: #19243b;
+    align-self: flex-start;
+}
+
+.bottom {
+    padding: 20px;
+    border-top: 1px solid #26304a;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    max-width: 850px;
+    margin: auto;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #34415e;
+    background: #151e33;
+    color: white;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+.send {
+    padding: 0 22px;
+    border: 0;
+    border-radius: 12px;
+    background: #527cff;
+    color: white;
+    font-size: 16px;
+}
+
+.send:hover, .new-chat:hover {
+    opacity: 0.85;
+}
+
+.warning {
+    text-align: center;
+    color: #77839d;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        display: none;
+    }
+
+    #chat {
+        padding: 15px;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .welcome h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">✦ TAHA AI</div>
+    <button class="new-chat" onclick="newChat()">＋ Yeni sohbet</button>
+    <div class="note">
+        TAHA AI<br>
+        Kişisel demo asistanın.
+        <br><br>
+        Sürüm 1.0
+    </div>
+</aside>
+
+<main class="main">
+    <header>✦ TAHA AI <span style="color:#7c9cff">●</span></header>
+
+    <section id="chat">
+        <div class="welcome" id="welcome">
+            <h1>Merhaba! 👋</h1>
+            <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
+        </div>
+    </section>
+
+    <div class="bottom">
+        <div class="input-area">
+            <input id="message" placeholder="TAHA AI'ye bir şey sor..."
+            onkeydown="if(event.key==='Enter') sendMessage()">
+            <button class="send" onclick="sendMessage()">Gönder ➤</button>
+        </div>
+        <div class="warning">
+            Bu bir demo sürümüdür. Gerçek bir yapay zekâya bağlı değildir.
+        </div>
+    </div>
+</main>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function getAnswer(message) {
+    const text = message.toLocaleLowerCase("tr");
+
+    if (text.includes("merhaba") || text.includes("selam")) {
+        return "Merhaba! Ben TAHA AI demo asistanıyım. Sana nasıl yardımcı olabilirim?";
+    }
+
+    if (text.includes("adın") || text.includes("kimsin")) {
+        return "Ben TAHA AI! Şu anda demo sürümünde çalışan bir sohbet asistanıyım.";
+    }
+
+    if (text.includes("minecraft")) {
+        return "Minecraft hakkında konuşmayı seviyorum! Hangi konuda yardım istersin? Modlar, komutlar veya yapılar hakkında konuşabiliriz.";
+    }
+
+    if (text.includes("html") || text.includes("kod")) {
+        return "Kodlama harika! HTML, CSS ve JavaScript ile web siteleri oluşturabilirsin. Hangi kod üzerinde çalışıyorsun?";
+    }
+
+    if (text.includes("nasılsın")) {
+        return "Teşekkür ederim! Ben bir demo asistanıyım. Senin için buradayım!";
+    }
+
+    if (text.includes("yardım")) {
+        return "Elbette! Sorunu biraz daha açıklarsan sana yardımcı olmaya çalışırım.";
+    }
+
+    return "Güzel bir soru! Ben şu anda demo modundayım. Henüz gerçek bir yapay zekâya bağlı olmadığım için her soruya cevap veremiyorum. Gerçek AI bağlantısı sonraki sürümde gelecek!";
+}
+
+function sendMessage() {
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+
+    addMessage(message, "user");
+    input.value = "";
+
+    setTimeout(() => {
+        addMessage(getAnswer(message), "ai");
+    }, 500);
+}
+
+function newChat() {
+    chat.innerHTML = `
+        <div class="welcome" id="welcome">
+            <h1>Merhaba! 👋</h1>
+            <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
+é	
