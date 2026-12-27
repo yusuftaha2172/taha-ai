@@ -29,6 +29,7 @@ textarea {
   border: none;
   font-size: 16px;
   resize: vertical;
+  box-sizing: border-box;
 }
 button {
   margin: 15px;
@@ -41,10 +42,14 @@ button {
   cursor: pointer;
 }
 button:hover { background: #7dd3fc; }
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
 #result {
   text-align: left;
   margin-top: 20px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 .scenario {
   background: #26374e;
@@ -52,149 +57,193 @@ button:hover { background: #7dd3fc; }
   border-radius: 10px;
   margin: 15px 0;
 }
+#answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 small { color: #a9c2df; }
+.loading {
+  color: #38bdf8;
+  text-align: center;
+}
+.error {
+  color: #fca5a5;
+}
+.footer {
+  color: #a9c2df;
+  font-size: 12px;
+  margin-top: 25px;
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
+
   <h1>🧠 TAHA AI</h1>
   <h2>Karşıt Senaryo Motoru 2.0</h2>
-  <p>Bir problem yaz. Sistem olası çözümleri ve karşıt senaryoları karşılaştırsın.</p>
 
-  <textarea id="problem" placeholder="Örnek: Okulumuzda çok fazla su israf ediliyor."></textarea>
+  <p>
+    Bir problem yaz. Yapay zekâ farklı çözümleri,
+    karşıt senaryoları ve olası sonuçları karşılaştırsın.
+  </p>
+
+  <textarea
+    id="problem"
+    maxlength="4000"
+    placeholder="Örnek: Okulumuzda çok fazla su israf ediliyor. Bunun için nasıl çözümler geliştirebiliriz?"
+  ></textarea>
+
   <br>
-  <button onclick="analyzeProblem()">Analiz Et</button>
+
+  <button id="analyzeButton" onclick="analyzeProblem()">
+    🚀 Analiz Et
+  </button>
 
   <div id="result"></div>
+
+  <div class="footer">
+    TAHA AI 2.0 | Karşıt Senaryo Motoru
+  </div>
+
 </div>
 
 <script>
-function analyzeProblem() {
-  const problem = document.getElementById("problem").value.trim();
-  const result = document.getElementById("result");
+
+const API_URL =
+"https://taha-ai-api.tahaturan0001.workers.dev/";
+
+async function analyzeProblem() {
+
+  const problem =
+    document.getElementById("problem").value.trim();
+
+  const result =
+    document.getElementById("result");
+
+  const button =
+    document.getElementById("analyzeButton");
 
   if (problem.length < 10) {
-    result.innerHTML = "<p>Lütfen problemini en az 10 karakterle açıkla.</p>";
+    result.textContent =
+      "Lütfen problemini en az 10 karakterle açıkla.";
     return;
   }
 
-  const p = problem.toLocaleLowerCase("tr-TR");
-  let category = "genel";
-  let solutions = [];
+  button.disabled = true;
+  button.textContent = "⏳ Analiz ediliyor...";
 
-  if (hasAny(p, ["su", "musluk", "kuraklık", "sulama"])) {
-    category = "Su kullanımı";
-    solutions = [
-      ["Su tasarruf sistemi kurmak", "Mevcut kullanım biçimini değiştirmeden devam etmek", "Orta", "Yüksek", "Düşük"],
-      ["Su kaçağı ve gereksiz tüketimi düzenli kontrol etmek", "Kontrolleri yapmayıp sorunları olduğu gibi bırakmak", "Düşük", "Yüksek", "Orta"],
-      ["İnsanları tasarruf konusunda bilgilendirmek", "Bilgilendirme yapmadan mevcut alışkanlıkları sürdürmek", "Düşük", "Orta", "Orta"]
-    ];
-  }
-  else if (hasAny(p, ["trafik", "yol", "araç", "otobüs", "ulaşım"])) {
-    category = "Ulaşım ve trafik";
-    solutions = [
-      ["Toplu taşıma kullanımını geliştirmek", "Özel araç kullanımının aynı şekilde sürmesi", "Orta", "Orta", "Orta"],
-      ["Trafik ışıklarının düzenini iyileştirmek", "Mevcut trafik düzenini değiştirmemek", "Orta", "Yüksek", "Düşük"],
-      ["Bisiklet ve yaya yollarını geliştirmek", "Ulaşımı yalnızca mevcut yollarla sürdürmek", "Yüksek", "Orta", "Orta"]
-    ];
-  }
-  else if (hasAny(p, ["enerji", "elektrik", "ışık", "aydınlatma", "lamba"])) {
-    category = "Enerji kullanımı";
-    solutions = [
-      ["Enerji tasarruflu sistemlere geçmek", "Mevcut enerji sistemlerini kullanmaya devam etmek", "Yüksek", "Orta", "Düşük"],
-      ["Kullanılmayan cihazları kapatmak", "Cihazları açık bırakma alışkanlığını sürdürmek", "Düşük", "Yüksek", "Düşük"],
-      ["Enerji tüketimini düzenli takip etmek", "Tüketimi ölçmeden kullanıma devam etmek", "Düşük", "Yüksek", "Orta"]
-    ];
-  }
-  else if (hasAny(p, ["çöp", "atık", "geri dönüşüm", "plastik", "çevre"])) {
-    category = "Atık ve çevre";
-    solutions = [
-      ["Atıkları türlerine göre ayırmak", "Tüm atıkları karışık toplamaya devam etmek", "Düşük", "Yüksek", "Düşük"],
-      ["Geri dönüşüm kutularını artırmak", "Mevcut kutu sayısını değiştirmemek", "Orta", "Yüksek", "Düşük"],
-      ["Atık azaltma çalışmaları yapmak", "Tüketim alışkanlıklarını değiştirmemek", "Orta", "Orta", "Orta"]
-    ];
-  }
-  else if (hasAny(p, ["okul", "öğrenci", "ders", "eğitim", "öğrenme"])) {
-    category = "Eğitim";
-    solutions = [
-      ["Etkileşimli öğrenme yöntemleri kullanmak", "Geleneksel yöntemleri değiştirmeden sürdürmek", "Orta", "Orta", "Düşük"],
-      ["Öğrencilere düzenli geri bildirim vermek", "Geri bildirim olmadan devam etmek", "Düşük", "Yüksek", "Orta"],
-      ["Uygulamalı etkinlikleri artırmak", "Yalnızca anlatıma dayalı çalışmak", "Orta", "Orta", "Düşük"]
-    ];
-  }
-  else {
-    solutions = [
-      ["Problemi küçük parçalara ayırarak çözmek", "Problemi bütün olarak ele almadan beklemek", "Düşük", "Yüksek", "Düşük"],
-      ["Yeni bir yöntem veya teknoloji denemek", "Mevcut yöntemleri değiştirmeden sürdürmek", "Orta", "Orta", "Orta"],
-      ["İlgili kişilerin görüşlerini alarak çözüm geliştirmek", "Kararları görüş almadan vermek", "Düşük", "Orta", "Orta"]
-    ];
-  }
+  result.className = "loading";
+  result.textContent =
+    "TAHA AI problemini inceliyor. Lütfen bekle...";
 
-  const criteria = {
-    "Düşük": 3,
-    "Orta": 2,
-    "Yüksek": 1
-  };
+  const prompt = `
+Sen TAHA AI adlı Karşıt Senaryo Motorusun.
 
-  let html = `
-    <h2>Analiz Raporu</h2>
-    <p><b>Girilen problem:</b> ${escapeHTML(problem)}</p>
-    <p><b>Belirlenen alan:</b> ${category}</p>
-    <p>Üç çözüm yaklaşımı ve bunların karşıt senaryoları oluşturuldu.</p>
-  `;
+Görevin verilen problemi derinlemesine analiz etmek,
+birbirinden farklı çözüm yolları üretmek ve
+bu çözümlerin karşıt senaryolarını karşılaştırmaktır.
 
-  let bestIndex = 0;
-  let bestScore = -1;
+KULLANICININ PROBLEMİ:
+${problem}
 
-  solutions.forEach((s, i) => {
-    const score = criteria[s[2]] + criteria[s[3]] + criteria[s[4]];
-    if (score > bestScore) {
-      bestScore = score;
-      bestIndex = i;
+Aşağıdaki başlıklara göre Türkçe bir rapor hazırla:
+
+1. PROBLEM ANALİZİ
+Problemin temel nedenlerini açıkla.
+
+2. ÜÇ FARKLI ÇÖZÜM SENARYOSU
+Birbirinden farklı üç çözüm üret.
+
+Her senaryoda:
+- Önerilen çözüm
+- Karşıt senaryo (bu çözüm uygulanmazsa ne olabilir?)
+- Olası avantajlar
+- Olası dezavantajlar
+- Tahmini maliyet (Düşük, Orta veya Yüksek)
+- Uygulanabilirlik (Düşük, Orta veya Yüksek)
+- Risk düzeyi (Düşük, Orta veya Yüksek)
+
+3. KARŞIT DÜNYA ANALİZİ
+Problem hiç çözülmezse gelecekte neler yaşanabileceğini
+ve çözüm uygulanırsa nelerin değişebileceğini karşılaştır.
+
+4. EN MANTIKLI YAKLAŞIM
+Üç seçenek arasından en uygun görüneni seç.
+Neden seçtiğini açıkla.
+
+5. UYGULAMA PLANI
+Seçilen çözümün uygulanması için beş somut adım öner.
+
+ÖNEMLİ KURALLAR:
+- Gerçek veri yoksa tahmini değerleri kesin bilgi gibi sunma.
+- Bilimsel kanıt bulunmayan iddiaları gerçekmiş gibi gösterme.
+- Yaratıcı ama uygulanabilir fikirler üret.
+- Karşıt senaryoları gerçekten karşılaştır.
+- Açık, anlaşılır ve düzenli Türkçe kullan.
+- Sonuçları kesin tahmin değil, olasılık olarak değerlendir.
+`;
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: prompt
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "API bağlantısında hata oluştu."
+      );
     }
 
-    html += `
-      <div class="scenario">
-        <h3>Senaryo ${i + 1}</h3>
-        <p><b>Önerilen çözüm:</b> ${s[0]}</p>
-        <p><b>Karşıt senaryo:</b> ${s[1]}</p>
-        <p><b>Tahmini maliyet:</b> ${s[2]}</p>
-        <p><b>Uygulanabilirlik:</b> ${s[3]}</p>
-        <p><b>Risk düzeyi:</b> ${s[4]}</p>
-        <small>Bu değerler örnek değerlendirmelerdir; deneysel ölçüm değildir.</small>
-      </div>
-    `;
-  });
+    if (!data.reply) {
+      throw new Error("Yapay zekâ boş cevap gönderdi.");
+    }
 
-  const best = solutions[bestIndex];
+    result.className = "";
+    result.innerHTML = "";
 
-  html += `
-    <h2>Ön değerlendirme</h2>
-    <p>Bu basit puanlama modeline göre öne çıkan yaklaşım:</p>
-    <div class="scenario">
-      <h3>${best[0]}</h3>
-      <p>Bu seçenek, tanımlanan üç ölçütteki örnek puanlamaya göre en yüksek toplam puanı aldı.</p>
-    </div>
-    <p><b>Önemli:</b> Bu sürüm anahtar kelimelerle çalışan bir prototiptir. Gerçek deney verisi veya yapay zekâ destekli bilimsel tahmin üretmez.</p>
-  `;
+    const title = document.createElement("h2");
+    title.textContent = "🧠 TAHA AI Analiz Raporu";
 
-  result.innerHTML = html;
+    const answer = document.createElement("div");
+    answer.id = "answer";
+    answer.className = "scenario";
+    answer.textContent = data.reply;
+
+    const info = document.createElement("small");
+    info.textContent =
+      "Bu analiz yapay zekâ tarafından oluşturulmuştur. Tahminler kesin sonuç değildir.";
+
+    result.appendChild(title);
+    result.appendChild(answer);
+    result.appendChild(info);
+
+  } catch (error) {
+
+    result.className = "error";
+    result.textContent =
+      "Hata: " + error.message +
+      "\n\nBağlantıyı kontrol edip tekrar deneyebilirsin.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "🚀 Analiz Et";
+
+  }
 }
 
-function hasAny(text, words) {
-  return words.some(word => text.includes(word));
-}
-
-function escapeHTML(text) {
-  return text.replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
 </script>
+
 </body>
 </html>
