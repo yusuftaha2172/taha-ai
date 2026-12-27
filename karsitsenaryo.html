@@ -51,20 +51,16 @@ button {
 </head>
 
 <body>
-
 <div class="container">
   <h1>🧠 TAHA AI</h1>
   <h2>Karşıt Senaryo Motoru 1.0</h2>
-
   <p>İncelemek istediğin problemi yaz:</p>
 
   <textarea id="problem"
   placeholder="Örneğin: Okulda su israfını nasıl azaltabiliriz?"></textarea>
 
   <br>
-
   <button onclick="analyze()">Problemi Analiz Et</button>
-
   <div id="result"></div>
 </div>
 
@@ -74,20 +70,51 @@ function analyze() {
   const result = document.getElementById("result");
 
   if (!problem) {
-    result.innerHTML = "Lütfen bir problem yaz.";
+    result.textContent = "Lütfen bir problem yaz.";
     return;
   }
 
-  result.innerHTML = `
-    <h3>Problem alındı!</h3>
-    <p>${escapeHTML(problem)}</p>
-    <hr>
-    <h3>Motorun durumu</h3>
-    <p>✓ Problem başarıyla alındı.</p>
-    <p>✓ Analiz aşamasına hazır.</p>
-    <p>✓ Karşıt senaryo modülü beklemede.</p>
-    <p><b>TAHA AI motoru başlatıldı!</b></p>
+  const scenarios = [
+    {
+      name: "Senaryo A",
+      solution: "Mevcut sistemi iyileştirerek problemi çözmek.",
+      opposite: "Mevcut sistemi değiştirmeden devam etmek."
+    },
+    {
+      name: "Senaryo B",
+      solution: "Yeni bir teknoloji veya yöntem kullanmak.",
+      opposite: "Yeni teknoloji kullanmadan mevcut kaynaklardan yararlanmak."
+    },
+    {
+      name: "Senaryo C",
+      solution: "İnsanların davranışlarını değiştirerek çözüm üretmek.",
+      opposite: "Davranışları değiştirmeden sistem üzerinde düzenleme yapmak."
+    }
+  ];
+
+  let html = `
+    <h2>TAHA AI Analiz Raporu</h2>
+    <p><b>Problem:</b> ${escapeHTML(problem)}</p>
+    <p>Üç farklı çözüm ve karşıt senaryosu oluşturuldu.</p>
   `;
+
+  scenarios.forEach(s => {
+    html += `
+      <hr>
+      <h3>${s.name}</h3>
+      <p><b>Çözüm:</b> ${s.solution}</p>
+      <p><b>Karşıt senaryo:</b> ${s.opposite}</p>
+    `;
+  });
+
+  html += `
+    <hr>
+    <p><b>Motor durumu:</b> İlk senaryo analizi tamamlandı.</p>
+    <p>Not: Bunlar genel örneklerdir; henüz probleme özel
+    bilimsel değerlendirme yapılmamaktadır.</p>
+  `;
+
+  result.innerHTML = html;
 }
 
 function escapeHTML(text) {
@@ -100,6 +127,5 @@ function escapeHTML(text) {
   })[char]);
 }
 </script>
-
 </body>
 </html>
