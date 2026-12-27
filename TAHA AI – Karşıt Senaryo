@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAHA AI - Karşıt Senaryo Motoru</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 18px;
+}
+
+textarea {
+  width: 95%;
+  height: 110px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 15px;
+  font-size: 16px;
+}
+
+#result {
+  margin-top: 25px;
+  text-align: left;
+  line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🧠 TAHA AI</h1>
+  <h2>Karşıt Senaryo Motoru 1.0</h2>
+
+  <p>İncelemek istediğin problemi yaz:</p>
+
+  <textarea id="problem"
+  placeholder="Örneğin: Okulda su israfını nasıl azaltabiliriz?"></textarea>
+
+  <br>
+
+  <button onclick="analyze()">Problemi Analiz Et</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+function analyze() {
+  const problem = document.getElementById("problem").value.trim();
+  const result = document.getElementById("result");
+
+  if (!problem) {
+    result.innerHTML = "Lütfen bir problem yaz.";
+    return;
+  }
+
+  result.innerHTML = `
+    <h3>Problem alındı!</h3>
+    <p>${escapeHTML(problem)}</p>
+    <hr>
+    <h3>Motorun durumu</h3>
+    <p>✓ Problem başarıyla alındı.</p>
+    <p>✓ Analiz aşamasına hazır.</p>
+    <p>✓ Karşıt senaryo modülü beklemede.</p>
+    <p><b>TAHA AI motoru başlatıldı!</b></p>
+  `;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+</script>
+
+</body>
+</html>
