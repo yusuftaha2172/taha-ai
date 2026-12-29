@@ -2,274 +2,303 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="google-site-verification" content="pzMre7ZjzCBFKWlRMjv1YFe60SMHzOE9Tiu3wqQsNj0">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAHA AI 2.0</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <!-- Google doğrulama kodu -->
+    <meta name="google-site-verification" content="pzMre7ZjzCBFKWlRMjv1YFe60SMHzOE9Tiu3wqQsNj0">
 
-body {
-    margin: 0;
-    background: #0b1020;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    min-height: 100vh;
-}
+    <!-- Google SEO -->
+    <title>YTT AI - Türkçe Yapay Zekâ Asistanı</title>
+    <meta name="description" content="YTT AI, sorularını yanıtlayan, fikirler üreten ve kodlama konusunda yardımcı olan Türkçe yapay zekâ asistanıdır.">
+    <meta name="robots" content="index, follow">
 
-.sidebar {
-    width: 260px;
-    min-width: 260px;
-    background: #11182b;
-    padding: 20px;
-    border-right: 1px solid #26304a;
-    display: flex;
-    flex-direction: column;
-}
+    <!-- Sosyal medya paylaşım bilgileri -->
+    <meta property="og:title" content="YTT AI - Yapay Zekâ Asistanı">
+    <meta property="og:description" content="YTT AI ile sorularına cevap bul, fikirler üret ve kodlama konusunda yardım al.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yusuftaha2172.github.io/taha-ai/">
 
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: #7c9cff;
-    margin-bottom: 25px;
-}
+    <link rel="canonical" href="https://yusuftaha2172.github.io/taha-ai/">
 
-.new-chat {
-    width: 100%;
-    padding: 13px;
-    background: #263b70;
-    border: 0;
-    color: white;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 15px;
-}
+    <meta name="theme-color" content="#0b1020">
 
-.chat-heading {
-    color: #8792aa;
-    font-size: 12px;
-    margin: 25px 0 10px;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-.chat-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-    flex: 1;
-}
+        body {
+            margin: 0;
+            background: #0b1020;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            min-height: 100vh;
+        }
 
-.chat-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-    padding: 10px;
-    background: #19243b;
-    border: 1px solid transparent;
-    color: white;
-    border-radius: 9px;
-    cursor: pointer;
-}
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: #11182b;
+            padding: 20px;
+            border-right: 1px solid #26304a;
+            display: flex;
+            flex-direction: column;
+        }
 
-.chat-item.active {
-    background: #294b91;
-    border-color: #527cff;
-}
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #7c9cff;
+            margin-bottom: 25px;
+        }
 
-.chat-title {
-    flex: 1;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 13px;
-    text-align: left;
-}
+        .new-chat {
+            width: 100%;
+            padding: 13px;
+            background: #263b70;
+            border: 0;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
 
-.delete-chat {
-    border: none;
-    background: transparent;
-    color: #ff8b8b;
-    font-size: 19px;
-    cursor: pointer;
-}
+        .chat-heading {
+            color: #8792aa;
+            font-size: 12px;
+            margin: 25px 0 10px;
+        }
 
-.note {
-    color: #8792aa;
-    font-size: 12px;
-    margin-top: 20px;
-    line-height: 1.6;
-}
+        .chat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            flex: 1;
+        }
 
-.main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 100vh;
-}
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            padding: 10px;
+            background: #19243b;
+            border: 1px solid transparent;
+            color: white;
+            border-radius: 9px;
+            cursor: pointer;
+        }
 
-header {
-    padding: 20px;
-    border-bottom: 1px solid #26304a;
-    font-weight: bold;
-}
+        .chat-item.active {
+            background: #294b91;
+            border-color: #527cff;
+        }
 
-#chat {
-    flex: 1;
-    padding: 25px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
+        .chat-title {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 13px;
+            text-align: left;
+        }
 
-.welcome {
-    text-align: center;
-    margin: auto;
-    color: #dce5ff;
-}
+        .delete-chat {
+            border: none;
+            background: transparent;
+            color: #ff8b8b;
+            font-size: 19px;
+            cursor: pointer;
+        }
 
-.welcome h1 {
-    font-size: 36px;
-}
+        .note {
+            color: #8792aa;
+            font-size: 12px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
 
-.welcome p {
-    color: #8792aa;
-}
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 100vh;
+        }
 
-.message {
-    max-width: 75%;
-    padding: 14px 17px;
-    border-radius: 14px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
+        header {
+            padding: 20px;
+            border-bottom: 1px solid #26304a;
+            font-weight: bold;
+        }
 
-.user {
-    background: #294b91;
-    align-self: flex-end;
-}
+        #chat {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
 
-.ai {
-    background: #19243b;
-    align-self: flex-start;
-}
+        .welcome {
+            text-align: center;
+            margin: auto;
+            color: #dce5ff;
+        }
 
-.bottom {
-    padding: 20px;
-    border-top: 1px solid #26304a;
-}
+        .welcome h1 {
+            font-size: 36px;
+        }
 
-.input-area {
-    display: flex;
-    gap: 10px;
-    max-width: 850px;
-    margin: auto;
-}
+        .welcome p {
+            color: #8792aa;
+            line-height: 1.6;
+        }
 
-input {
-    flex: 1;
-    min-width: 0;
-    padding: 16px;
-    border: 1px solid #34415e;
-    background: #151e33;
-    color: white;
-    border-radius: 12px;
-    font-size: 16px;
-    outline: none;
-}
+        .message {
+            max-width: 75%;
+            padding: 14px 17px;
+            border-radius: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
 
-button {
-    cursor: pointer;
-}
+        .user {
+            background: #294b91;
+            align-self: flex-end;
+        }
 
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
+        .ai {
+            background: #19243b;
+            align-self: flex-start;
+        }
 
-.send {
-    padding: 0 22px;
-    border: 0;
-    border-radius: 12px;
-    background: #527cff;
-    color: white;
-    font-size: 16px;
-}
+        .bottom {
+            padding: 20px;
+            border-top: 1px solid #26304a;
+        }
 
-.warning {
-    text-align: center;
-    color: #77839d;
-    font-size: 11px;
-    margin-top: 12px;
-}
+        .input-area {
+            display: flex;
+            gap: 10px;
+            max-width: 850px;
+            margin: auto;
+        }
 
-@media(max-width:650px) {
-    body {
-        flex-direction: column;
-    }
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid #34415e;
+            background: #151e33;
+            color: white;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+        }
 
-    .sidebar {
-        width: 100%;
-        min-width: 0;
-        padding: 12px;
-        border-right: none;
-        border-bottom: 1px solid #26304a;
-    }
+        button {
+            cursor: pointer;
+        }
 
-    .logo {
-        margin-bottom: 12px;
-    }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-    .chat-heading {
-        margin: 12px 0 8px;
-    }
+        .send {
+            padding: 0 22px;
+            border: 0;
+            border-radius: 12px;
+            background: #527cff;
+            color: white;
+            font-size: 16px;
+        }
 
-    .chat-list {
-        flex-direction: row;
-        max-height: 70px;
-        flex: none;
-        overflow-x: auto;
-    }
+        .warning {
+            text-align: center;
+            color: #77839d;
+            font-size: 11px;
+            margin-top: 12px;
+        }
 
-    .chat-item {
-        min-width: 145px;
-    }
+        .seo-info {
+            color: #8792aa;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+            padding: 0 20px 15px;
+        }
 
-    .note {
-        display: none;
-    }
+        @media(max-width:650px) {
+            body {
+                flex-direction: column;
+            }
 
-    #chat {
-        padding: 15px;
-    }
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 12px;
+                border-right: none;
+                border-bottom: 1px solid #26304a;
+            }
 
-    .message {
-        max-width: 90%;
-    }
+            .logo {
+                margin-bottom: 12px;
+            }
 
-    .welcome h1 {
-        font-size: 28px;
-    }
+            .chat-heading {
+                margin: 12px 0 8px;
+            }
 
-    .bottom {
-        padding: 12px;
-    }
-}
-</style>
+            .chat-list {
+                flex-direction: row;
+                max-height: 70px;
+                flex: none;
+                overflow-x: auto;
+            }
+
+            .chat-item {
+                min-width: 145px;
+            }
+
+            .note {
+                display: none;
+            }
+
+            #chat {
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .welcome h1 {
+                font-size: 28px;
+            }
+
+            .bottom {
+                padding: 12px;
+            }
+
+            .send {
+                padding: 0 15px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <aside class="sidebar">
 
-    <div class="logo">✦ TAHA AI</div>
+    <div class="logo">✦ YTT AI</div>
 
     <button class="new-chat" onclick="newChat()">
         ＋ Yeni sohbet
@@ -280,9 +309,10 @@ button:disabled {
     <div class="chat-list" id="chatList"></div>
 
     <div class="note">
-        TAHA AI<br>
-        Yapay zekâ asistanın.<br><br>
-        Sürüm 2.1
+        YTT AI<br>
+        Türkçe yapay zekâ asistanın.
+        <br><br>
+        Sürüm 2.2
     </div>
 
 </aside>
@@ -290,7 +320,7 @@ button:disabled {
 <main class="main">
 
     <header>
-        ✦ TAHA AI
+        ✦ YTT AI
         <span style="color:#7c9cff">●</span>
     </header>
 
@@ -302,7 +332,7 @@ button:disabled {
 
             <input
                 id="message"
-                placeholder="TAHA AI'ye bir şey sor..."
+                placeholder="YTT AI'ye bir şey sor..."
                 onkeydown="if(event.key==='Enter') sendMessage()"
             >
 
@@ -317,9 +347,15 @@ button:disabled {
         </div>
 
         <div class="warning">
-            TAHA AI 2.1 • Yapay zekâ destekli asistan
+            YTT AI • Yapay zekâ destekli asistan
         </div>
 
+    </div>
+
+    <div class="seo-info">
+        YTT AI, Türkçe yapay zekâ asistanıdır.
+        Sorular sorabilir, fikirler üretebilir ve
+        kodlama konusunda yardım alabilirsin.
     </div>
 
 </main>
@@ -413,7 +449,6 @@ function createChat() {
 
     };
 
-    // Mevcut sohbetler korunur.
     chats.unshift(item);
 
     activeChatId = item.id;
@@ -464,6 +499,8 @@ function renderChatList() {
 
         del.title = "Sohbeti sil";
 
+        del.setAttribute("aria-label", "Sohbeti sil");
+
         del.onclick = (event) => {
 
             event.stopPropagation();
@@ -504,8 +541,11 @@ function showChat() {
 
         chat.innerHTML = `
             <div class="welcome" id="welcome">
-                <h1>Merhaba! 👋</h1>
-                <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
+                <h1>YTT AI</h1>
+                <p>
+                    Türkçe yapay zekâ asistanın.
+                    Sana nasıl yardımcı olabilirim?
+                </p>
             </div>
         `;
 
@@ -586,7 +626,7 @@ async function sendMessage() {
     sendButton.textContent = "Bekle...";
 
     const loading = addMessage(
-        "TAHA AI düşünüyor...",
+        "YTT AI düşünüyor...",
         "ai"
     );
 
@@ -603,8 +643,13 @@ async function sendMessage() {
             body: JSON.stringify({
 
                 messages: current.messages.map(item => ({
-                    role: item.type === "user" ? "user" : "assistant",
+
+                    role: item.type === "user"
+                        ? "user"
+                        : "assistant",
+
                     content: item.text
+
                 }))
 
             })
@@ -644,7 +689,7 @@ async function sendMessage() {
         loading.textContent =
             "Bir hata oluştu: " + error.message;
 
-        console.error("TAHA AI:", error);
+        console.error("YTT AI:", error);
 
     } finally {
 
@@ -672,6 +717,8 @@ function deleteChat(id) {
 
     if (!confirmed) return;
 
+    const oldChats = chats;
+
     chats = chats.filter(item => item.id !== id);
 
     if (activeChatId === id) {
@@ -682,7 +729,13 @@ function deleteChat(id) {
 
     }
 
-    if (!saveChats()) return;
+    if (!saveChats()) {
+
+        chats = oldChats;
+
+        return;
+
+    }
 
     if (!activeChatId) {
 
