@@ -5,8 +5,7 @@
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="pzMre7ZjzCBFKWlRMjv1YFe60SMHzOE9Tiu3wqQsNj0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>TAHA AI</title>
+<title>TAHA AI 2.0</title>
 
 <style>
 * {
@@ -23,10 +22,10 @@ body {
 }
 
 .sidebar {
-    width: 250px;
-    min-width: 250px;
+    width: 260px;
+    min-width: 260px;
     background: #11182b;
-    padding: 22px;
+    padding: 20px;
     border-right: 1px solid #26304a;
     display: flex;
     flex-direction: column;
@@ -36,7 +35,7 @@ body {
     font-size: 25px;
     font-weight: bold;
     color: #7c9cff;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .new-chat {
@@ -61,7 +60,7 @@ body {
     flex-direction: column;
     gap: 8px;
     overflow-y: auto;
-    max-height: 55vh;
+    flex: 1;
 }
 
 .chat-item {
@@ -75,16 +74,11 @@ body {
     color: white;
     border-radius: 9px;
     cursor: pointer;
-    text-align: left;
 }
 
 .chat-item.active {
     background: #294b91;
     border-color: #527cff;
-}
-
-.chat-item:hover {
-    background: #263b70;
 }
 
 .chat-title {
@@ -93,22 +87,21 @@ body {
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: 13px;
+    text-align: left;
 }
 
 .delete-chat {
     border: none;
     background: transparent;
     color: #ff8b8b;
-    font-size: 17px;
+    font-size: 19px;
     cursor: pointer;
-    padding: 3px;
 }
 
 .note {
     color: #8792aa;
     font-size: 12px;
-    margin-top: auto;
-    padding-top: 25px;
+    margin-top: 20px;
     line-height: 1.6;
 }
 
@@ -217,7 +210,7 @@ button:disabled {
     margin-top: 12px;
 }
 
-@media(max-width: 650px) {
+@media(max-width:650px) {
     body {
         flex-direction: column;
     }
@@ -240,21 +233,17 @@ button:disabled {
 
     .chat-list {
         flex-direction: row;
-        max-height: 75px;
+        max-height: 70px;
+        flex: none;
         overflow-x: auto;
     }
 
     .chat-item {
-        min-width: 140px;
-        width: 140px;
+        min-width: 145px;
     }
 
     .note {
         display: none;
-    }
-
-    .main {
-        min-height: 65vh;
     }
 
     #chat {
@@ -271,10 +260,6 @@ button:disabled {
 
     .bottom {
         padding: 12px;
-    }
-
-    .send {
-        padding: 0 15px;
     }
 }
 </style>
@@ -296,9 +281,8 @@ button:disabled {
 
     <div class="note">
         TAHA AI<br>
-        Yapay zekâ asistanın.
-        <br><br>
-        Sürüm 2.0
+        Yapay zekâ asistanın.<br><br>
+        Sürüm 2.1
     </div>
 
 </aside>
@@ -333,7 +317,7 @@ button:disabled {
         </div>
 
         <div class="warning">
-            TAHA AI 2.0 • Yapay zekâ destekli asistan
+            TAHA AI 2.1 • Yapay zekâ destekli asistan
         </div>
 
     </div>
@@ -345,64 +329,110 @@ button:disabled {
 const API_URL =
 "https://taha-ai-api.tahaturan0001.workers.dev/";
 
+const STORAGE_KEY = "tahaAIChats_v21";
+
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("sendButton");
 const chatList = document.getElementById("chatList");
 
 let busy = false;
-let requestId = 0;
+let activeChatId = null;
+let chats = [];
 
 function loadChats() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("tahaAIChats") || "[]"
-        );
 
-        return Array.isArray(saved) ? saved.filter(item =>
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return [];
+
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed)) return [];
+
+        return parsed.filter(item =>
             item &&
-            Number.isFinite(item.id) &&
+            typeof item.id === "string" &&
             typeof item.title === "string" &&
             Array.isArray(item.messages)
-        ) : [];
+        );
 
-    } catch {
+    } catch (error) {
+
+        console.error("Kayıt okuma hatası:", error);
         return [];
+
     }
+
 }
 
-let chats = loadChats();
-let activeChatId = chats.length ? chats[0].id : null;
+chats = loadChats();
 
 function saveChats() {
+
     try {
+
         localStorage.setItem(
-            "tahaAIChats",
+            STORAGE_KEY,
             JSON.stringify(chats)
         );
+
+        return true;
+
     } catch (error) {
-        console.error("Sohbetler kaydedilemedi:", error);
+
+        alert("Sohbet kaydedilemedi: " + error.message);
+
+        console.error(error);
+
+        return false;
+
     }
+
 }
 
 function getActiveChat() {
-    return chats.find(item => item.id === activeChatId);
+
+    return chats.find(item =>
+        item.id === activeChatId
+    );
+
 }
 
 function createChat() {
 
     const item = {
-        id: Date.now() + Math.random(),
+
+        id: crypto.randomUUID(),
+
         title: "Yeni sohbet",
+
         messages: []
+
     };
 
+    // Mevcut sohbetler korunur.
     chats.unshift(item);
+
     activeChatId = item.id;
 
     saveChats();
+
     renderChatList();
+
     showChat();
+
+}
+
+function newChat() {
+
+    if (busy) return;
+
+    createChat();
+
+    input.focus();
 
 }
 
@@ -421,36 +451,42 @@ function renderChatList() {
         }
 
         const title = document.createElement("span");
+
         title.className = "chat-title";
+
         title.textContent = item.title;
 
-        title.onclick = () => {
-            if (busy) return;
-            activeChatId = item.id;
-            renderChatList();
-            showChat();
-        };
-
         const del = document.createElement("button");
+
         del.className = "delete-chat";
+
         del.textContent = "×";
+
         del.title = "Sohbeti sil";
-        del.setAttribute("aria-label", "Sohbeti sil");
 
         del.onclick = (event) => {
+
             event.stopPropagation();
+
             deleteChat(item.id);
+
+        };
+
+        row.onclick = () => {
+
+            if (busy) return;
+
+            activeChatId = item.id;
+
+            renderChatList();
+
+            showChat();
+
         };
 
         row.appendChild(title);
-        row.appendChild(del);
 
-        row.onclick = () => {
-            if (busy) return;
-            activeChatId = item.id;
-            renderChatList();
-            showChat();
-        };
+        row.appendChild(del);
 
         chatList.appendChild(row);
 
@@ -474,10 +510,13 @@ function showChat() {
         `;
 
         return;
+
     }
 
     current.messages.forEach(message => {
+
         addMessage(message.text, message.type);
+
     });
 
 }
@@ -487,6 +526,7 @@ function addMessage(text, type) {
     const div = document.createElement("div");
 
     div.className = "message " + type;
+
     div.textContent = text;
 
     chat.appendChild(div);
@@ -494,6 +534,7 @@ function addMessage(text, type) {
     chat.scrollTop = chat.scrollHeight;
 
     return div;
+
 }
 
 async function sendMessage() {
@@ -510,8 +551,6 @@ async function sendMessage() {
 
     if (!current) return;
 
-    const thisRequest = ++requestId;
-
     const welcome = document.getElementById("welcome");
 
     if (welcome) welcome.remove();
@@ -519,13 +558,19 @@ async function sendMessage() {
     addMessage(message, "user");
 
     current.messages.push({
+
         text: message,
+
         type: "user"
+
     });
 
     if (current.messages.length === 1) {
+
         current.title = message.slice(0, 30);
+
         renderChatList();
+
     }
 
     saveChats();
@@ -533,8 +578,11 @@ async function sendMessage() {
     input.value = "";
 
     busy = true;
+
     sendButton.disabled = true;
+
     input.disabled = true;
+
     sendButton.textContent = "Bekle...";
 
     const loading = addMessage(
@@ -553,7 +601,12 @@ async function sendMessage() {
             },
 
             body: JSON.stringify({
-                message: message
+
+                messages: current.messages.map(item => ({
+                    role: item.type === "user" ? "user" : "assistant",
+                    content: item.text
+                }))
+
             })
 
         });
@@ -561,20 +614,27 @@ async function sendMessage() {
         const data = await response.json();
 
         if (!response.ok) {
+
             throw new Error(
                 data.error || "API bağlantı hatası"
             );
+
         }
 
         if (!data.reply) {
+
             throw new Error("AI boş cevap gönderdi.");
+
         }
 
         loading.textContent = data.reply;
 
         current.messages.push({
+
             text: data.reply,
+
             type: "ai"
+
         });
 
         saveChats();
@@ -588,24 +648,17 @@ async function sendMessage() {
 
     } finally {
 
-        if (thisRequest === requestId) {
-            busy = false;
-            sendButton.disabled = false;
-            input.disabled = false;
-            sendButton.textContent = "Gönder ➤";
-            input.focus();
-        }
+        busy = false;
+
+        sendButton.disabled = false;
+
+        input.disabled = false;
+
+        sendButton.textContent = "Gönder ➤";
+
+        input.focus();
 
     }
-
-}
-
-function newChat() {
-
-    if (busy) return;
-
-    createChat();
-    input.focus();
 
 }
 
@@ -622,27 +675,43 @@ function deleteChat(id) {
     chats = chats.filter(item => item.id !== id);
 
     if (activeChatId === id) {
-        activeChatId = chats.length ? chats[0].id : null;
+
+        activeChatId = chats.length
+            ? chats[0].id
+            : null;
+
     }
+
+    if (!saveChats()) return;
 
     if (!activeChatId) {
-        createChat();
-        return;
-    }
 
-    saveChats();
-    renderChatList();
-    showChat();
+        createChat();
+
+    } else {
+
+        renderChatList();
+
+        showChat();
+
+    }
 
 }
 
 // Başlangıç
 
-if (!activeChatId) {
-    createChat();
-} else {
+if (chats.length > 0) {
+
+    activeChatId = chats[0].id;
+
     renderChatList();
+
     showChat();
+
+} else {
+
+    createChat();
+
 }
 
 </script>
