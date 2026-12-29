@@ -2,10 +2,10 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta name="google-site-verification" content="pzMre7ZjzCBFKWlRMjv1YFe60SMHzOE9Tiu3wqQsNj0">
-
 <meta charset="UTF-8">
+<meta name="google-site-verification" content="pzMre7ZjzCBFKWlRMjv1YFe60SMHzOE9Tiu3wqQsNj0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>TAHA AI</title>
 
 <style>
@@ -23,17 +23,20 @@ body {
 }
 
 .sidebar {
-    width: 240px;
+    width: 250px;
+    min-width: 250px;
     background: #11182b;
     padding: 22px;
     border-right: 1px solid #26304a;
+    display: flex;
+    flex-direction: column;
 }
 
 .logo {
     font-size: 25px;
     font-weight: bold;
     color: #7c9cff;
-    margin-bottom: 35px;
+    margin-bottom: 30px;
 }
 
 .new-chat {
@@ -47,10 +50,65 @@ body {
     font-size: 15px;
 }
 
+.chat-heading {
+    color: #8792aa;
+    font-size: 12px;
+    margin: 25px 0 10px;
+}
+
+.chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 55vh;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    padding: 10px;
+    background: #19243b;
+    border: 1px solid transparent;
+    color: white;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.chat-item.active {
+    background: #294b91;
+    border-color: #527cff;
+}
+
+.chat-item:hover {
+    background: #263b70;
+}
+
+.chat-title {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+
+.delete-chat {
+    border: none;
+    background: transparent;
+    color: #ff8b8b;
+    font-size: 17px;
+    cursor: pointer;
+    padding: 3px;
+}
+
 .note {
     color: #8792aa;
     font-size: 12px;
-    margin-top: 25px;
+    margin-top: auto;
+    padding-top: 25px;
     line-height: 1.6;
 }
 
@@ -59,6 +117,7 @@ body {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 100vh;
 }
 
 header {
@@ -151,10 +210,6 @@ button:disabled {
     font-size: 16px;
 }
 
-.send:hover, .new-chat:hover {
-    opacity: 0.85;
-}
-
 .warning {
     text-align: center;
     color: #77839d;
@@ -162,9 +217,44 @@ button:disabled {
     margin-top: 12px;
 }
 
-@media (max-width: 600px) {
+@media(max-width: 650px) {
+    body {
+        flex-direction: column;
+    }
+
     .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+        border-right: none;
+        border-bottom: 1px solid #26304a;
+    }
+
+    .logo {
+        margin-bottom: 12px;
+    }
+
+    .chat-heading {
+        margin: 12px 0 8px;
+    }
+
+    .chat-list {
+        flex-direction: row;
+        max-height: 75px;
+        overflow-x: auto;
+    }
+
+    .chat-item {
+        min-width: 140px;
+        width: 140px;
+    }
+
+    .note {
         display: none;
+    }
+
+    .main {
+        min-height: 65vh;
     }
 
     #chat {
@@ -193,11 +283,16 @@ button:disabled {
 <body>
 
 <aside class="sidebar">
+
     <div class="logo">✦ TAHA AI</div>
 
     <button class="new-chat" onclick="newChat()">
         ＋ Yeni sohbet
     </button>
+
+    <div class="chat-heading">SOHBETLERİM</div>
+
+    <div class="chat-list" id="chatList"></div>
 
     <div class="note">
         TAHA AI<br>
@@ -205,6 +300,7 @@ button:disabled {
         <br><br>
         Sürüm 2.0
     </div>
+
 </aside>
 
 <main class="main">
@@ -214,12 +310,7 @@ button:disabled {
         <span style="color:#7c9cff">●</span>
     </header>
 
-    <section id="chat">
-        <div class="welcome" id="welcome">
-            <h1>Merhaba! 👋</h1>
-            <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
-        </div>
-    </section>
+    <section id="chat"></section>
 
     <div class="bottom">
 
@@ -231,7 +322,11 @@ button:disabled {
                 onkeydown="if(event.key==='Enter') sendMessage()"
             >
 
-            <button class="send" id="sendButton" onclick="sendMessage()">
+            <button
+                class="send"
+                id="sendButton"
+                onclick="sendMessage()"
+            >
                 Gönder ➤
             </button>
 
@@ -253,15 +348,145 @@ const API_URL =
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("sendButton");
+const chatList = document.getElementById("chatList");
 
 let busy = false;
+let requestId = 0;
+
+function loadChats() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("tahaAIChats") || "[]"
+        );
+
+        return Array.isArray(saved) ? saved.filter(item =>
+            item &&
+            Number.isFinite(item.id) &&
+            typeof item.title === "string" &&
+            Array.isArray(item.messages)
+        ) : [];
+
+    } catch {
+        return [];
+    }
+}
+
+let chats = loadChats();
+let activeChatId = chats.length ? chats[0].id : null;
+
+function saveChats() {
+    try {
+        localStorage.setItem(
+            "tahaAIChats",
+            JSON.stringify(chats)
+        );
+    } catch (error) {
+        console.error("Sohbetler kaydedilemedi:", error);
+    }
+}
+
+function getActiveChat() {
+    return chats.find(item => item.id === activeChatId);
+}
+
+function createChat() {
+
+    const item = {
+        id: Date.now() + Math.random(),
+        title: "Yeni sohbet",
+        messages: []
+    };
+
+    chats.unshift(item);
+    activeChatId = item.id;
+
+    saveChats();
+    renderChatList();
+    showChat();
+
+}
+
+function renderChatList() {
+
+    chatList.innerHTML = "";
+
+    chats.forEach(item => {
+
+        const row = document.createElement("div");
+
+        row.className = "chat-item";
+
+        if (item.id === activeChatId) {
+            row.classList.add("active");
+        }
+
+        const title = document.createElement("span");
+        title.className = "chat-title";
+        title.textContent = item.title;
+
+        title.onclick = () => {
+            if (busy) return;
+            activeChatId = item.id;
+            renderChatList();
+            showChat();
+        };
+
+        const del = document.createElement("button");
+        del.className = "delete-chat";
+        del.textContent = "×";
+        del.title = "Sohbeti sil";
+        del.setAttribute("aria-label", "Sohbeti sil");
+
+        del.onclick = (event) => {
+            event.stopPropagation();
+            deleteChat(item.id);
+        };
+
+        row.appendChild(title);
+        row.appendChild(del);
+
+        row.onclick = () => {
+            if (busy) return;
+            activeChatId = item.id;
+            renderChatList();
+            showChat();
+        };
+
+        chatList.appendChild(row);
+
+    });
+
+}
+
+function showChat() {
+
+    const current = getActiveChat();
+
+    chat.innerHTML = "";
+
+    if (!current || current.messages.length === 0) {
+
+        chat.innerHTML = `
+            <div class="welcome" id="welcome">
+                <h1>Merhaba! 👋</h1>
+                <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    current.messages.forEach(message => {
+        addMessage(message.text, message.type);
+    });
+
+}
 
 function addMessage(text, type) {
 
     const div = document.createElement("div");
 
     div.className = "message " + type;
-
     div.textContent = text;
 
     chat.appendChild(div);
@@ -277,18 +502,39 @@ async function sendMessage() {
 
     if (!message || busy) return;
 
+    if (!activeChatId) {
+        createChat();
+    }
+
+    const current = getActiveChat();
+
+    if (!current) return;
+
+    const thisRequest = ++requestId;
+
     const welcome = document.getElementById("welcome");
 
     if (welcome) welcome.remove();
 
     addMessage(message, "user");
 
+    current.messages.push({
+        text: message,
+        type: "user"
+    });
+
+    if (current.messages.length === 1) {
+        current.title = message.slice(0, 30);
+        renderChatList();
+    }
+
+    saveChats();
+
     input.value = "";
 
     busy = true;
     sendButton.disabled = true;
     input.disabled = true;
-
     sendButton.textContent = "Bekle...";
 
     const loading = addMessage(
@@ -321,46 +567,82 @@ async function sendMessage() {
         }
 
         if (!data.reply) {
-            throw new Error("Yapay zekâ boş cevap gönderdi.");
+            throw new Error("AI boş cevap gönderdi.");
         }
 
         loading.textContent = data.reply;
 
+        current.messages.push({
+            text: data.reply,
+            type: "ai"
+        });
+
+        saveChats();
+
     } catch (error) {
 
         loading.textContent =
-            "Üzgünüm, bir hata oluştu: " + error.message;
+            "Bir hata oluştu: " + error.message;
 
-        console.error("TAHA AI Hatası:", error);
+        console.error("TAHA AI:", error);
 
     } finally {
 
-        busy = false;
+        if (thisRequest === requestId) {
+            busy = false;
+            sendButton.disabled = false;
+            input.disabled = false;
+            sendButton.textContent = "Gönder ➤";
+            input.focus();
+        }
 
-        sendButton.disabled = false;
-        input.disabled = false;
-
-        sendButton.textContent = "Gönder ➤";
-
-        input.focus();
-
-        chat.scrollTop = chat.scrollHeight;
     }
+
 }
 
 function newChat() {
 
     if (busy) return;
 
-    chat.innerHTML = `
-        <div class="welcome" id="welcome">
-            <h1>Merhaba! 👋</h1>
-            <p>Ben TAHA AI. Sana nasıl yardımcı olabilirim?</p>
-        </div>
-    `;
-
-    input.value = "";
+    createChat();
     input.focus();
+
+}
+
+function deleteChat(id) {
+
+    if (busy) return;
+
+    const confirmed = confirm(
+        "Bu sohbeti silmek istediğine emin misin?"
+    );
+
+    if (!confirmed) return;
+
+    chats = chats.filter(item => item.id !== id);
+
+    if (activeChatId === id) {
+        activeChatId = chats.length ? chats[0].id : null;
+    }
+
+    if (!activeChatId) {
+        createChat();
+        return;
+    }
+
+    saveChats();
+    renderChatList();
+    showChat();
+
+}
+
+// Başlangıç
+
+if (!activeChatId) {
+    createChat();
+} else {
+    renderChatList();
+    showChat();
 }
 
 </script>
